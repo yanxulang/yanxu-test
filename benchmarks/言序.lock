@@ -1,10 +1,10 @@
 lock_version = 2
-manifest_checksum = "50dd78b4203cf0b4b88dddfe2c67c2ee9dfd5a9e28faa831cbf144a56b80a162"
+manifest_checksum = "8719b95263846bde8ef60cb5237f1643646b2eaf2ea2684477fe0bdd520b52b7"
 target = "x86_64-unknown-linux-gnu"
 generator = "1.2.1"
 
 [root_dependencies]
-"言试" = "言试@1.0.0#a5b4b144f221-a72ef373a60570dd"
+"言试" = "言试@1.1.0#a5b4b144f221-1f9214131a4152a7"
 
 [root_dev_dependencies]
 
@@ -96,11 +96,11 @@ minimum_yanxu = ">=1.1.11"
 "默认" = "src/言访.yx"
 
 [[package]]
-id = "言试@1.0.0#a5b4b144f221-a72ef373a60570dd"
+id = "言试@1.1.0#a5b4b144f221-1f9214131a4152a7"
 name = "言试"
-version = "1.0.0"
+version = "1.1.0"
 source = "path:.."
-checksum = "a72ef373a60570dd4a66eb4982c46e1d8c88a89f065a70c8467884ad25e475c4"
+checksum = "1f9214131a4152a75eae6de451cf454378b16b2dc7d6c5b1fac4cd58d1edc5de"
 entry = "src/言试.yx"
 target = "x86_64-unknown-linux-gnu"
 minimum_yanxu = ">=1.2.1"

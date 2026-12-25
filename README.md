@@ -8,13 +8,13 @@
 
 ```toml
 [开发依赖]
-言试 = { git = "https://github.com/yanxulang/yanxu-test.git", 修订 = "v1.0.0", 版 = "^1.0" }
+言试 = { git = "https://github.com/yanxulang/yanxu-test.git", 修订 = "v1.1.0", 版 = "^1.1" }
 ```
 
 也可使用言包：
 
 ```sh
-yanbao add test --package 言试 --version "^1.0" --rev v1.0.0 --dev
+yanbao add test --package 言试 --version "^1.1" --rev v1.1.0 --dev
 ```
 
 ## 五分钟示例
