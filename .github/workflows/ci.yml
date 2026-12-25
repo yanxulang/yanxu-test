@@ -20,19 +20,22 @@ jobs:
         with:
           repository: YanXuLang/yanxu
           path: .yanxu/toolchain
-          ref: 0e66486b4723ba96ed0ee67a43f301a03da062d0 # yanxu 1.1.12
-      - name: 构建言序 1.1.12
-        env:
-          YANXU_BUILD_SHA: 0e66486b4723ba96ed0ee67a43f301a03da062d0
-        run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
+          ref: v1.2.1
+      - name: 构建言序 1.2.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          toolchain_sha="$(git -C .yanxu/toolchain rev-parse HEAD)"
+          YANXU_BUILD_SHA="$toolchain_sha" cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
       - name: 工具链、清单、权限与项目结构
         shell: bash
         run: |
           set -euo pipefail
           yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
+          toolchain_sha="$(git -C .yanxu/toolchain rev-parse HEAD)"
           "$yanxu" 版本 --json > "$RUNNER_TEMP/yanxu-version.json"
-          jq -e '.schema_version == 2 and .version == "1.1.12" and
-            .commit_sha == "0e66486b4723ba96ed0ee67a43f301a03da062d0"' \
+          jq -e --arg sha "$toolchain_sha" \
+            '.schema_version == 2 and .version == "1.2.1" and .commit_sha == $sha' \
             "$RUNNER_TEMP/yanxu-version.json"
           "$yanxu" 包 .
           "$yanxu" 包 examples
@@ -47,16 +50,16 @@ jobs:
             test -s "$file"
           done
 
-          test "$(find src -type f -name '*.yx' | wc -l)" -eq 1
+          test "$(find src -type f -name '*.yx' | wc -l)" -eq 20
           test "$(find tests -type f -name '*.yx' | wc -l)" -eq 9
           test "$(find examples -type f -name '*.yx' | wc -l)" -eq 1
           test "$(find benchmarks -type f -name '*.yx' | wc -l)" -eq 1
-          test "$(find src tests examples benchmarks -type f -name '*.yx' | wc -l)" -eq 12
+          test "$(find src tests examples benchmarks -type f -name '*.yx' | wc -l)" -eq 31
           test "$(find . -type f -name '*.md' -not -path './.yanxu/*' | wc -l)" -eq 14
 
           grep -Fxq '格式 = 2' 言序.toml
           grep -Fxq '名称 = "言试"' 言序.toml
-          grep -Fxq '言序 = ">=1.1.12"' 言序.toml
+          grep -Fxq '言序 = ">=1.2.1"' 言序.toml
           grep -Fxq '许可 = "MIT"' 言序.toml
           version="$(sed -n 's/^版本 = "\([^"]*\)"$/\1/p' 言序.toml)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -80,7 +83,7 @@ jobs:
           for manifest in examples/言序.toml benchmarks/言序.toml; do
             grep -Fxq '格式 = 2' "$manifest"
             grep -Fxq '版本 = "1.0.0"' "$manifest"
-            grep -Fxq '言序 = ">=1.1.12"' "$manifest"
+            grep -Fxq '言序 = ">=1.2.1"' "$manifest"
             grep -Fxq '许可 = "MIT"' "$manifest"
             grep -Fxq '文件 = []' "$manifest"
             grep -Fxq '网络 = []' "$manifest"
@@ -130,14 +133,14 @@ jobs:
           yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
           source_list="$RUNNER_TEMP/yanxu-test-sources.txt"
           find src tests examples benchmarks -type f -name '*.yx' -print | sort > "$source_list"
-          test "$(wc -l < "$source_list")" -eq 12
+          test "$(wc -l < "$source_list")" -eq 31
           while IFS= read -r file; do
             "$yanxu" 格 "$file" | cmp - "$file"
             "$yanxu" 查 "$file"
           done < "$source_list"
 
           "$yanxu" 文 --json src/言试.yx "$RUNNER_TEMP/api.json"
-          jq -e '.format_version == 1 and .module == "言试" and
+          jq -e '.format_version == 2 and .module == "言试" and
             (.declarations | length) == 53 and
             any(.declarations[]; .kind == "class" and .name == "HTTPMock" and
               any(.methods[]; .name == "言访传输")) and
@@ -230,7 +233,7 @@ jobs:
           test -z "$(git ls-files --others --exclude-standard)"
 
   compatibility:
-    name: 言序 1.1.12 · ${{ matrix.os }}
+    name: 言序 1.2.1 · ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -243,11 +246,13 @@ jobs:
         with:
           repository: YanXuLang/yanxu
           path: .yanxu/toolchain
-          ref: 0e66486b4723ba96ed0ee67a43f301a03da062d0 # yanxu 1.1.12
+          ref: v1.2.1
       - name: 构建最低言序
-        env:
-          YANXU_BUILD_SHA: 0e66486b4723ba96ed0ee67a43f301a03da062d0
-        run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
+        shell: bash
+        run: |
+          set -euo pipefail
+          toolchain_sha="$(git -C .yanxu/toolchain rev-parse HEAD)"
+          YANXU_BUILD_SHA="$toolchain_sha" cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
       - name: 跨平台锁图、格式、规格、示例、对照与构建
         shell: bash
         run: |
@@ -265,9 +270,10 @@ jobs:
             YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           fi
           export YANXU_CACHE
+          toolchain_sha="$(git -C .yanxu/toolchain rev-parse HEAD)"
           "$yanxu" 版本 --json > "$RUNNER_TEMP/version.json"
-          jq -e '.version == "1.1.12" and
-            .commit_sha == "0e66486b4723ba96ed0ee67a43f301a03da062d0"' \
+          jq -e --arg sha "$toolchain_sha" \
+            '.version == "1.2.1" and .commit_sha == $sha' \
             "$RUNNER_TEMP/version.json"
 
           cp 言序.lock "$RUNNER_TEMP/root-committed.lock"
@@ -283,7 +289,7 @@ jobs:
             input="$1"
             output="$2"
             if [[ "$RUNNER_OS" == "Windows" ]]; then
-              # 1.1.12 会把原生路径分隔符计入包摘要；保留其余包图字段逐字节比较。
+              # Windows 原生路径分隔符可能影响本地路径包摘要；保留其余包图字段逐字节比较。
               sed -E -e '/^generator = /d' -e '/^target = /d' -e '/^checksum = /d' \
                 -e 's/(#[0-9a-f]{12}-)[0-9a-f]{16}/\1<platform>/g' "$input" > "$output"
             else
@@ -321,7 +327,7 @@ jobs:
 
           find src tests examples benchmarks -type f -name '*.yx' -print | sort \
             > "$RUNNER_TEMP/sources.txt"
-          test "$(wc -l < "$RUNNER_TEMP/sources.txt")" -eq 12
+          test "$(wc -l < "$RUNNER_TEMP/sources.txt")" -eq 31
           while IFS= read -r file; do
             "$yanxu" 格 "$file" | cmp - "$file"
             "$yanxu" 查 "$file"
