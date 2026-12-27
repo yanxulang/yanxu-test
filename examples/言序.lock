@@ -4,7 +4,7 @@ target = "x86_64-unknown-linux-gnu"
 generator = "1.2.1"
 
 [root_dependencies]
-"言试" = "言试@1.1.0#a5b4b144f221-1f9214131a4152a7"
+"言试" = "言试@1.1.0#a5b4b144f221-c586938e1ad8ae7b"
 
 [root_dev_dependencies]
 
@@ -96,11 +96,11 @@ minimum_yanxu = ">=1.1.11"
 "默认" = "src/言访.yx"
 
 [[package]]
-id = "言试@1.1.0#a5b4b144f221-1f9214131a4152a7"
+id = "言试@1.1.0#a5b4b144f221-c586938e1ad8ae7b"
 name = "言试"
 version = "1.1.0"
 source = "path:.."
-checksum = "1f9214131a4152a75eae6de451cf454378b16b2dc7d6c5b1fac4cd58d1edc5de"
+checksum = "c586938e1ad8ae7b95c84c0bc08088fe39e3d6cbf1d686ea796d381e3997fc57"
 entry = "src/言试.yx"
 target = "x86_64-unknown-linux-gnu"
 minimum_yanxu = ">=1.2.1"
