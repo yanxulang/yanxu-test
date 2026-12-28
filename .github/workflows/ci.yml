@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -20,8 +21,8 @@ jobs:
         with:
           repository: YanXuLang/yanxu
           path: .yanxu/toolchain
-          ref: v1.2.1
-      - name: 构建言序 1.2.1
+          ref: v2.0.0
+      - name: 构建言序 2.0.0
         shell: bash
         run: |
           set -euo pipefail
@@ -35,7 +36,7 @@ jobs:
           toolchain_sha="$(git -C .yanxu/toolchain rev-parse HEAD)"
           "$yanxu" 版本 --json > "$RUNNER_TEMP/yanxu-version.json"
           jq -e --arg sha "$toolchain_sha" \
-            '.schema_version == 2 and .version == "1.2.1" and .commit_sha == $sha' \
+            '.schema_version == 2 and .version == "2.0.0" and .commit_sha == $sha' \
             "$RUNNER_TEMP/yanxu-version.json"
           "$yanxu" 包 .
           "$yanxu" 包 examples
@@ -59,7 +60,7 @@ jobs:
 
           grep -Fxq '格式 = 2' 言序.toml
           grep -Fxq '名称 = "言试"' 言序.toml
-          grep -Fxq '言序 = ">=1.2.1"' 言序.toml
+          grep -Fxq '言序 = ">=2.0.0"' 言序.toml
           grep -Fxq '许可 = "MIT"' 言序.toml
           version="$(sed -n 's/^版本 = "\([^"]*\)"$/\1/p' 言序.toml)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -75,15 +76,15 @@ jobs:
           grep -Fxq '原生扩展 = false' 言序.toml
           grep -Fxq '默认 = "src/言试.yx"' 言序.toml
 
-          grep -Fq '言时 = { git = "https://github.com/yanxulang/yanxu-datetime.git", 修订 = "v1.0.0", 版 = "^1.0" }' 言序.toml
-          grep -Fq '言据 = { git = "https://github.com/yanxulang/yanju.git", 修订 = "v1.2.0", 版 = "^1.2" }' 言序.toml
-          grep -Fq '言访 = { git = "https://github.com/yanxulang/yanxu-request.git", 修订 = "v1.0.0", 版 = "^1.0" }' 言序.toml
-          grep -Fq '言库 = { git = "https://github.com/yanxulang/yanxu-db.git", 修订 = "v1.0.0", 版 = "^1.0" }' 言序.toml
+          grep -Fq '言时 = { git = "https://github.com/yanxulang/yanxu-datetime.git", 修订 = "v2.0.0", 版 = "^2.0" }' 言序.toml
+          grep -Fq '言据 = { git = "https://github.com/yanxulang/yanju.git", 修订 = "v2.0.0", 版 = "^2.0" }' 言序.toml
+          grep -Fq '言访 = { git = "https://github.com/yanxulang/yanxu-request.git", 修订 = "v2.0.0", 版 = "^2.0" }' 言序.toml
+          grep -Fq '言库 = { git = "https://github.com/yanxulang/yanxu-db.git", 修订 = "v2.0.0", 版 = "^2.0" }' 言序.toml
 
           for manifest in examples/言序.toml benchmarks/言序.toml; do
             grep -Fxq '格式 = 2' "$manifest"
-            grep -Fxq '版本 = "1.0.0"' "$manifest"
-            grep -Fxq '言序 = ">=1.2.1"' "$manifest"
+            grep -Fxq '版本 = "2.0.0"' "$manifest"
+            grep -Fxq '言序 = ">=2.0.0"' "$manifest"
             grep -Fxq '许可 = "MIT"' "$manifest"
             grep -Fxq '文件 = []' "$manifest"
             grep -Fxq '网络 = []' "$manifest"
@@ -115,12 +116,12 @@ jobs:
           }
           test "$(path_checksum examples/言序.lock)" = "$(path_checksum benchmarks/言序.lock)"
 
-          grep -Fq 'revision = "620e15c68350f4122cf42e4f7ea16da0c23891ef"' 言序.lock
-          grep -Fq 'revision = "6922c55e52b6c18f0c676519f022bc980905b9a6"' 言序.lock
-          grep -Fq 'revision = "8d5c206982325ae8ff9a258c87368f308bcd393a"' 言序.lock
-          grep -Fq 'revision = "5e6322bd3ba9301c1db6fe12978fe3fab8bea535"' 言序.lock
-          grep -Fq 'revision = "74437f3bf9e317f8804ac9ba6a490a2f74360d33"' 言序.lock
-          grep -Fq 'revision = "48c77a650a9a22a790e38be28b2d08ad7fc89128"' 言序.lock
+          grep -Fq 'revision = "56c8f4e32d6b3c1e64dcb34d09220ecd0286ef03"' 言序.lock
+          grep -Fq 'revision = "93e1e4908762d50ebe6811c1d508487094ebd0ef"' 言序.lock
+          grep -Fq 'revision = "575a538482c7c664a1ca1836b0cd6749c0488ac6"' 言序.lock
+          grep -Fq 'revision = "32199f077e469c16c8ad3a6e7719f88e1489622f"' 言序.lock
+          grep -Fq 'revision = "2daabae7dce623c946c1fda99f9c2352d9bbdadf"' 言序.lock
+          grep -Fq 'revision = "e52069f40c28bd7401b60668c62f6b6aec718c56"' 言序.lock
 
           if git grep -I -nE '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})' -- .; then
             echo '受跟踪文件包含疑似凭据'
@@ -189,7 +190,7 @@ jobs:
           compare_lock "$RUNNER_TEMP/examples-committed.lock" examples/言序.lock examples
           compare_lock "$RUNNER_TEMP/benchmarks-committed.lock" benchmarks/言序.lock benchmarks
 
-          "$yanxu" 试 tests --并发 1 --json > "$RUNNER_TEMP/tests.json"
+          "$yanxu" 试 tests --并发 1 --超时 30000 --json > "$RUNNER_TEMP/tests.json"
           jq -e '.schema_version == 1 and .summary.total == 9 and .summary.passed == 9 and
             .summary.failed == 0 and .summary.timedOut == 0' "$RUNNER_TEMP/tests.json"
           "$yanxu" 兼容 tests --json > "$RUNNER_TEMP/compatibility.json"
@@ -233,20 +234,20 @@ jobs:
           test -z "$(git ls-files --others --exclude-standard)"
 
   compatibility:
-    name: 言序 1.2.1 · ${{ matrix.os }}
+    name: 言序 2.0.0 · ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-15, windows-latest]
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
           repository: YanXuLang/yanxu
           path: .yanxu/toolchain
-          ref: v1.2.1
+          ref: v2.0.0
       - name: 构建最低言序
         shell: bash
         run: |
@@ -273,7 +274,7 @@ jobs:
           toolchain_sha="$(git -C .yanxu/toolchain rev-parse HEAD)"
           "$yanxu" 版本 --json > "$RUNNER_TEMP/version.json"
           jq -e --arg sha "$toolchain_sha" \
-            '.version == "1.2.1" and .commit_sha == $sha' \
+            '.version == "2.0.0" and .commit_sha == $sha' \
             "$RUNNER_TEMP/version.json"
 
           cp 言序.lock "$RUNNER_TEMP/root-committed.lock"
@@ -333,7 +334,7 @@ jobs:
             "$yanxu" 查 "$file"
           done < "$RUNNER_TEMP/sources.txt"
 
-          "$yanxu" 试 tests --并发 1 --json > "$RUNNER_TEMP/tests.json"
+          "$yanxu" 试 tests --并发 1 --超时 30000 --json > "$RUNNER_TEMP/tests.json"
           jq -e '.summary.total == 9 and .summary.passed == 9 and
             .summary.failed == 0 and .summary.timedOut == 0' "$RUNNER_TEMP/tests.json"
           "$yanxu" 兼容 tests --json > "$RUNNER_TEMP/compatibility.json"
